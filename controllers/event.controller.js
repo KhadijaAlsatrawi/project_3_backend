@@ -11,8 +11,10 @@ async function createOneEvent(req, res) {
 
         const newEvent = await Event.create({
             name: req.body.name,
-            dateTime: req.body.dateTime,
+            date: req.body.date,
+            time: req.body.time,
             location: req.body.location,
+            description: req.body.description,
             numberOfAttendees: req.body.numberOfAttendees,
             type: req.body.type,
             category: req.body.category,
@@ -115,6 +117,7 @@ async function updateOneEvent(req, res) {
             name: req.body.name,
             dateTime: req.body.dateTime,
             location: req.body.location,
+            description: req.body.description,
             numberOfAttendees: req.body.numberOfAttendees,
             type: req.body.type,
             category: req.body.category,

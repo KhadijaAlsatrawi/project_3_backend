@@ -8,9 +8,14 @@ const eventSchema = new mongoose.Schema(
       trim: true,
     },
 
-    dateTime: {
+    date: {
       type: Date,
       required: true,
+    },
+
+    time: {
+      type: String,
+      requires: true
     },
 
     location: {
