@@ -57,7 +57,7 @@ async function updateOneGuest(req, res) {
         }
 
         const { fullName, email, phoneNumber, profileImage } = req.body
-        const updatedGuest = await Guest.findByIdAndUpdate(req.params.guestId, { fullName, email, phoneNumber, profileImage })
+        const updatedGuest = await Guest.findByIdAndUpdate(req.params.guestId, { fullName, email, phoneNumber, profileImage },{returnDocument:'after',runValidators:true})
 
         res.status(200).json(updatedGuest)
     } catch (err) {
