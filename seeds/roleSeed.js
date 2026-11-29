@@ -5,11 +5,14 @@ async function roleSeed() {
 
     const roleData = await Role.insertMany([
         {
-            name: 'User',
+            name: 'user',
         },
         {
-            name: 'Creator',
-        }
+            name: 'creator',
+        },
+        {
+            name: 'admin',
+        },
     ])
 }
 
