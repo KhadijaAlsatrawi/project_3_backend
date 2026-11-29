@@ -19,7 +19,6 @@ const eventSchema = new mongoose.Schema(
     },
     description: {
       type: String,
-      required: true,
       trim: true,
     },
     numberOfAttendees: {
@@ -43,7 +42,6 @@ const eventSchema = new mongoose.Schema(
     guests: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Guest',
-      required: true,
 
     }],
 
@@ -51,13 +49,11 @@ const eventSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       
-
     }],
 
     creator: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      
 
     },
   },

@@ -248,7 +248,15 @@ async function deleteOneInvite(req, res) {
 
 async function addGuest(req, res) {
     try {
-        const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId,{$push:{guests: req.body.guestId}},{returnDocument: 'after', runValidators: true})
+        const foundEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
+        if (!foundEvent) {
+            res.status(403).json({ message: 'Event Not found' })
+        }
+
+        if (!foundEvent.creator.equals(req.user._id)) {
+            res.status(403).json({ message: 'Cannot Update This Event' })
+        }
+        const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId, { $push: { guests: req.body.guestId } }, { returnDocument: 'after', runValidators: true })
         res.status(200).json(updatedEvent)
     } catch (err) {
         console.log(err)
@@ -258,7 +266,16 @@ async function addGuest(req, res) {
 
 async function removeGuest(req, res) {
     try {
-        const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId,{$pull:{guests: req.body.guestId}},{returnDocument: 'after', runValidators: true})
+        const foundEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
+        if (!foundEvent) {
+            res.status(403).json({ message: 'Event Not found' })
+        }
+
+        if (!foundEvent.creator.equals(req.user._id)) {
+            res.status(403).json({ message: 'Cannot Update This Event' })
+        }
+
+        const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId, { $pull: { guests: req.body.guestId } }, { returnDocument: 'after', runValidators: true })
         res.status(200).json(updatedEvent)
     } catch (err) {
         console.log(err)
