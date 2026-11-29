@@ -27,8 +27,8 @@ app.use(morgan('dev'))
 
 // Routes
 app.use('/auth',authRoutes)
-app.use('/guest',guestRoutes)
-app.use('/event',eventRoutes)
+app.use('/guests',guestRoutes)
+app.use('/events',eventRoutes)
 
 
 
