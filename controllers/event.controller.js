@@ -13,6 +13,7 @@ async function createOneEvent(req, res) {
             name: req.body.name,
             dateTime: req.body.dateTime,
             location: req.body.location,
+            description: req.body.description,
             numberOfAttendees: req.body.numberOfAttendees,
             type: req.body.type,
             category: req.body.category,
