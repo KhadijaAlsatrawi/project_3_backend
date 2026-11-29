@@ -149,3 +149,12 @@ async function deleteOneEvent(req, res) {
 
     }
 }
+
+module.exports = {
+    createOneEvent,
+    getAllEvents,
+    getAllMyEvents,
+    getOneEvent,
+    updateOneEvent,
+    deleteOneEvent
+}
