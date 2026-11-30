@@ -292,7 +292,7 @@ async function removeGuest(req, res) {
             return res.status(403).json({ message: 'Cannot Update This Event' })
         }
 
-        const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId, { $pull: { guests: req.body.guestId } }, { returnDocument: 'after', runValidators: true })
+        const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId, { $pull: { guests: req.params.guestId } }, { returnDocument: 'after', runValidators: true })
         res.status(200).json(updatedEvent)
     } catch (err) {
         console.log(err)
