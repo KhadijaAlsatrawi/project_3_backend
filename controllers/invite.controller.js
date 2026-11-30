@@ -44,6 +44,16 @@ async function createInvite(req, res) {
     }
 }
 
+async function getMyInvites(req, res) {
+    try {
+        const allInvites = await Invite.find({user: req.user._id}).populate('event').populate('user')
+        res.status(200).json(allInvites)
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
 async function getOneInvite(req, res) {
     try {
         const foundInvite = await Invite.findById(req.params.inviteId).populate('event').populate('user')
@@ -78,8 +88,29 @@ async function deleteOneInvite(req, res) {
     }
 }
 
+async function findMyInvite(req, res) {
+    try {
+        const foundEvent = await Event.findById(req.params.eventId).populate('event').populate('user')
+        if (!foundEvent) {
+            return res.status(404).json({ message: 'Event not found' })
+        }
+
+        const foundInvite = await Invite.findOne({event: foundEvent._id, user: req.user._id})
+         if (!foundInvite) {
+            return res.status(404).json({ message: 'Invite not found' })
+        }
+
+        res.status(200).json(foundInvite)
+    } catch (err) {
+        console.log(err)
+        return res.status(500).json({ message: 'Internal Server Error' })
+    }
+}
+
 module.exports = {
     createInvite,
+    getMyInvites,
     getOneInvite,
     deleteOneInvite,
+    findMyInvite
 }
