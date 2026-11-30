@@ -25,7 +25,7 @@ async function getAllGuest(req, res) {
         res.status(200).json(allGuests)
     } catch (err) {
         console.log(err)
-        res.status(500).json({ message: 'Internal Server Error' })
+        return res.status(500).json({ message: 'Internal Server Error' })
     }
 }
 
@@ -40,7 +40,7 @@ async function getOneGuest(req, res) {
         res.status(200).json(foundGuest)
     } catch (err) {
         console.log(err)
-        res.status(500).json({ message: 'Internal Server Error' })
+        return res.status(500).json({ message: 'Internal Server Error' })
     }
 }
 
@@ -89,7 +89,7 @@ async function deleteOneGuest(req, res) {
         res.sendStatus(204)
     } catch (err) {
         console.log(err)
-        res.status(500).json({ message: 'Internal Server Error' })
+        return res.status(500).json({ message: 'Internal Server Error' })
     }
 }
 
