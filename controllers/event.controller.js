@@ -5,9 +5,16 @@ const Invite = require("../models/Invite");
 const Guest = require("../models/Guest")
 const { customAlphabet } = require('nanoid');
 
+const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/
 
 async function createOneEvent(req, res) {
     try {
+
+        const validTime = req.body.time.match(timeRegex)
+
+        if(!validTime){
+            return res.status(400).json({ message: 'Invalid time format.'})
+        }
 
         const newEvent = await Event.create({
             name: req.body.name,
@@ -86,7 +93,7 @@ async function getOneEvent(req, res) {
 
         const oneEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
         if (!oneEvent) {
-            res.status(403).json({ message: 'Event Not found' })
+            return res.status(403).json({ message: 'Event Not found' })
         }
         res.status(200).json(oneEvent)
 
@@ -106,16 +113,23 @@ async function updateOneEvent(req, res) {
     try {
         const oneEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
         if (!oneEvent) {
-            res.status(403).json({ message: 'Event Not found' })
+            return res.status(403).json({ message: 'Event Not found' })
         }
 
         if (!oneEvent.creator.equals(req.user._id)) {
-            res.status(403).json({ message: 'Cannot Update This Event' })
+            return res.status(403).json({ message: 'Cannot Update This Event' })
+        }
+
+        const validTime = req.body.time.match(timeRegex)
+
+        if(!validTime){
+            return res.status(400).json({ message: 'Invalid time format.'})
         }
 
         const updateEvent = await Event.findByIdAndUpdate(req.params.eventId, {
             name: req.body.name,
-            dateTime: req.body.dateTime,
+            date: req.body.date,
+            time: req.body.time,
             location: req.body.location,
             description: req.body.description,
             numberOfAttendees: req.body.numberOfAttendees,
@@ -160,7 +174,7 @@ async function deleteOneEvent(req, res) {
 
     } catch (err) {
         console.log(err)
-        res.status(500).json({ message: 'Internal Server Error' })
+        return res.status(500).json({ message: 'Internal Server Error' })
 
     }
 }
@@ -173,7 +187,7 @@ async function getAllTypes(req, res) {
         res.status(200).json(allTypes)
     } catch (err) {
         console.log(err)
-        res.status(500).json({ message: 'Internal Server Error' })
+        return res.status(500).json({ message: 'Internal Server Error' })
     }
 }
 
@@ -184,7 +198,7 @@ async function getAllCategories(req, res) {
         res.status(200).json(allCategory)
     } catch (err) {
         console.log(err)
-        res.status(500).json({ message: 'Internal Server Error' })
+        return res.status(500).json({ message: 'Internal Server Error' })
     }
 }
 
@@ -198,6 +212,7 @@ async function createInvite(req, res) {
             user: req.user._id,
             code: uniqueCode
         })
+        const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId, { $push: { attendees: req.user._id } }, { returnDocument: 'after', runValidators: true })
 
         res.status(201).json(createdInvite)
     } catch (err) {
@@ -208,7 +223,7 @@ async function createInvite(req, res) {
             return res.status(409).json({ message: 'Barcode collision, please try again.' });
         }
         console.log(err)
-        res.status(500).json({ message: 'Internal Server Error' })
+        return res.status(500).json({ message: 'Internal Server Error' })
     }
 }
 
@@ -217,12 +232,12 @@ async function getOneInvite(req, res) {
     try {
         const foundInvite = await Invite.findById(req.params.inviteId).populate('event').populate('user')
         if (!foundInvite) {
-            res.status(403).json({ message: 'Invite Not found' })
+            return res.status(403).json({ message: 'Invite Not found' })
         }
         res.status(200).json(foundInvite)
     } catch (err) {
         console.log(err)
-        res.status(500).json({ message: 'Internal Server Error' })
+        return res.status(500).json({ message: 'Internal Server Error' })
     }
 }
 
@@ -231,20 +246,19 @@ async function deleteOneInvite(req, res) {
         const foundInvite = await Invite.findById(req.params.inviteId)
         if (!foundInvite) {
             return res.status(404).json({ message: 'Invite Not Found' })
-
         }
 
         if (!foundInvite.user._id.equals(req.user._id)) {
             return res.status(403).json({ message: 'Cannot Delete This Invite' })
         }
 
-        await Event.findByIdAndDelete(req.params.inviteId)
+        await Invite.findByIdAndDelete(req.params.inviteId)
+        await Event.findByIdAndUpdate(foundInvite.event, { $pull: { attendees: req.user._id } }, { returnDocument: 'after', runValidators: true })
+
         res.sendStatus(204)
-
-
     } catch (err) {
         console.log(err)
-        res.status(500).json({ message: 'Internal Server Error' })
+        return res.status(500).json({ message: 'Internal Server Error' })
 
     }
 }
@@ -253,17 +267,17 @@ async function addGuest(req, res) {
     try {
         const foundEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
         if (!foundEvent) {
-            res.status(403).json({ message: 'Event Not found' })
+            return res.status(403).json({ message: 'Event Not found' })
         }
 
         if (!foundEvent.creator.equals(req.user._id)) {
-            res.status(403).json({ message: 'Cannot Update This Event' })
+            return res.status(403).json({ message: 'Cannot Update This Event' })
         }
         const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId, { $push: { guests: req.body.guestId } }, { returnDocument: 'after', runValidators: true })
         res.status(200).json(updatedEvent)
     } catch (err) {
         console.log(err)
-        res.status(500).json({ message: 'Internal Server Error' })
+        return res.status(500).json({ message: 'Internal Server Error' })
     }
 }
 
@@ -271,18 +285,18 @@ async function removeGuest(req, res) {
     try {
         const foundEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
         if (!foundEvent) {
-            res.status(403).json({ message: 'Event Not found' })
+            return res.status(403).json({ message: 'Event Not found' })
         }
 
         if (!foundEvent.creator.equals(req.user._id)) {
-            res.status(403).json({ message: 'Cannot Update This Event' })
+            return res.status(403).json({ message: 'Cannot Update This Event' })
         }
 
         const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId, { $pull: { guests: req.body.guestId } }, { returnDocument: 'after', runValidators: true })
         res.status(200).json(updatedEvent)
     } catch (err) {
         console.log(err)
-        res.status(500).json({ message: 'Internal Server Error' })
+        return res.status(500).json({ message: 'Internal Server Error' })
     }
 }
 

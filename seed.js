@@ -10,7 +10,7 @@ const typeSeed = require("./seeds/typeSeed.js")
 async function runSeeds() {
     await connectToDB()
 
-    //await roleSeed()
+    await roleSeed()
     await categorySeed()
     await typeSeed()
 
