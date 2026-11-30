@@ -14,10 +14,6 @@ router.get("/my-events", verifyToken, standardLimiter, eventController.getMyEven
 router.get('/types', verifyToken, standardLimiter, eventController.getAllTypes)
 router.get('/categories', verifyToken, standardLimiter, eventController.getAllCategories)
 
-router.get('/invites/:inviteId', verifyToken, validateInviteObjectId, standardLimiter, eventController.getOneInvite)
-router.post('/invites/:eventId', verifyToken, validateEventObjectId, standardLimiter, eventController.createInvite)
-router.delete('/invites/:inviteId', verifyToken, validateInviteObjectId, standardLimiter, eventController.deleteOneInvite)
-
 router.get("/:eventId", verifyToken, validateEventObjectId, standardLimiter,eventController.getOneEvent );
 router.put("/:eventId", verifyToken, validateEventObjectId, standardLimiter,eventController.updateOneEvent );
 router.delete("/:eventId", verifyToken, validateEventObjectId, standardLimiter,eventController.deleteOneEvent );
