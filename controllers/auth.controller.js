@@ -53,7 +53,7 @@ async function signIn(req, res) {
 
     if (!email || !password) return res.status(400).json({message: "Email and password are required.",});
 
-    const user = await User.findOne({ email:email.toLowerCase().trim() });
+    const user = await User.findOne({ email:email.toLowerCase().trim() }).populate('role');
     if (!user) {
       return res.status(401).json({ message: "Invalid credentials." });
     }
@@ -67,7 +67,7 @@ async function signIn(req, res) {
     }
 
     // Construct the payload
-    const payload = { email: user.email, _id: user._id };
+    const payload = { email: user.email, _id: user._id, role: user.role.name };
 
 
     const accessToken = jwt.sign(payload, process.env.JWT_SECRET, {
@@ -78,6 +78,7 @@ async function signIn(req, res) {
       user: {
         _id: user._id,
         email: user.email,
+        role: user.role.name
       },
     });
   } catch (err) {
