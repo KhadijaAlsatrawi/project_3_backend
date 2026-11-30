@@ -44,7 +44,7 @@ async function createOneEvent(req, res) {
 
 async function getAllEvents(req, res) {
     try {
-        const allEvents = await Event.find().populate('type').populate('category').populate('guests').populate('attendees')
+        const allEvents = await Event.find().populate('type').populate('category')
         res.status(200).json(allEvents)
     } catch (err) {
         console.log(err)
@@ -54,7 +54,7 @@ async function getAllEvents(req, res) {
 
 async function getMyEvents(req, res) {
     try {
-        const MyEvents = await Event.find({ creator: req.user._id }).populate('type').populate('category').populate('guests').populate('attendees')
+        const MyEvents = await Event.find({ creator: req.user._id }).populate('type').populate('category')
         res.status(200).json(MyEvents)
     } catch (err) {
         console.log(err)
