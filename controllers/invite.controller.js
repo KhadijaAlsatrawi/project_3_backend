@@ -90,12 +90,12 @@ async function deleteOneInvite(req, res) {
 
 async function findMyInvite(req, res) {
     try {
-        const foundEvent = await Event.findById(req.params.eventId).populate('event').populate('user')
+        const foundEvent = await Event.findById(req.params.eventId)
         if (!foundEvent) {
             return res.status(404).json({ message: 'Event not found' })
         }
 
-        const foundInvite = await Invite.findOne({event: foundEvent._id, user: req.user._id})
+        const foundInvite = await Invite.findOne({event: foundEvent._id, user: req.user._id}).populate('event').populate('user')
          if (!foundInvite) {
             return res.status(404).json({ message: 'Invite not found' })
         }

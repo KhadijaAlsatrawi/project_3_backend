@@ -6,9 +6,9 @@ const validateEventObjectId = require('../middleware/validateEventObjectId')
 const validateInviteObjectId = require('../middleware/validateInviteObjectId')
 
 
-router.post("/", verifyToken, standardLimiter, inviteController.createInvite );
 router.get("/", verifyToken, standardLimiter, inviteController.getMyInvites );
 router.get('/events/:eventId', verifyToken, validateEventObjectId, standardLimiter, inviteController.findMyInvite )
+router.post("/:eventId", verifyToken, validateEventObjectId, standardLimiter, inviteController.createInvite );
 router.get('/:inviteId', verifyToken, validateInviteObjectId, standardLimiter, inviteController.getOneInvite)
 router.delete('/:inviteId', verifyToken, validateInviteObjectId, standardLimiter, inviteController.deleteOneInvite)
 
