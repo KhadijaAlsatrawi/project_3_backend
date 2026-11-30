@@ -3,7 +3,6 @@ const eventController = require('../controllers/event.controller')
 const verifyToken = require('../middleware/verifyToken')
 const { standardLimiter } = require('../Middleware/rateLimiters')
 const validateEventObjectId = require('../middleware/validateEventObjectId')
-const validateInviteObjectId = require('../middleware/validateInviteObjectId')
 const validateGuestObjectId = require('../middleware/validateGuestObjectId')
 
 
