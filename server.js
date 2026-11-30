@@ -13,6 +13,7 @@ const guestRoutes = require('./routes/guest.routes.js')
 const eventRoutes = require('./routes/event.routes.js')
 const adminRoutes = require('./routes/admin.routes.js')
 const inviteRoutes = require('./routes/invite.routes.js')
+const creatorRequestRoutes = require('./routes/creatorRequest.routes.js')
 
 
 // Middleware
@@ -32,6 +33,7 @@ app.use('/guests',guestRoutes)
 app.use('/events',eventRoutes)
 app.use('/admin',adminRoutes)
 app.use('/invites',inviteRoutes)
+app.use('/creator-requests',creatorRequestRoutes)
 
 
 

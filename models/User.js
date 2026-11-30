@@ -21,6 +21,11 @@ const userSchema = new mongoose.Schema(
     role:{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Role'
+    },
+    creatorRequest: {
+      type: String,
+      enum: ["none", "pending", "accepted", "rejected"],
+      default: "none"
     }
   },
   { timestamps: true },
