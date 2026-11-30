@@ -64,7 +64,7 @@ async function getMyEvents(req, res) {
 
 async function getOneEvent(req, res) {
     try {
-        const oneEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
+        const oneEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests')
         if (!oneEvent) {
             return res.status(404).json({ message: 'Event not found' })
         }
@@ -78,7 +78,7 @@ async function getOneEvent(req, res) {
 
 async function updateOneEvent(req, res) {
     try {
-        const oneEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
+        const oneEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests')
         if (!oneEvent) {
             return res.status(404).json({ message: 'Event not found' })
         }
@@ -164,7 +164,7 @@ async function getAllCategories(req, res) {
 
 async function addGuest(req, res) {
     try {
-        const foundEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
+        const foundEvent = await Event.findById(req.params.eventId)
         if (!foundEvent) {
             return res.status(404).json({ message: 'Event not found' })
         }
@@ -174,7 +174,7 @@ async function addGuest(req, res) {
         }
 
         for(let oneGuest of foundEvent.guests){
-            if(oneGuest === req.body.guestId){
+            if(oneGuest.equals(req.body.guestId)){
                 return res.status(409).json({ message: 'Guest is already added' })
             }
         }
@@ -199,7 +199,7 @@ async function removeGuest(req, res) {
         }
 
         for(let oneGuest of foundEvent.guests){
-            if(!oneGuest === req.body.guestId){
+            if(!oneGuest === req.params.guestId){
                 return res.status(409).json({ message: 'Guest is not added' })
             }
         }
