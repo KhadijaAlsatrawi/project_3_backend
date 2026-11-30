@@ -78,7 +78,7 @@ async function getOneEvent(req, res) {
 
 async function updateOneEvent(req, res) {
     try {
-        const oneEvent = await Event.findById(req.params.eventId)
+        const oneEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
         if (!oneEvent) {
             return res.status(404).json({ message: 'Event not found' })
         }
@@ -162,84 +162,9 @@ async function getAllCategories(req, res) {
     }
 }
 
-async function createInvite(req, res) {
-    try {
-        if(!req.user.role === 'user'){
-            return res.status(401).json({message: 'Unauthorized'})
-        }
-
-        const foundEvent = await Event.findById(req.params.eventId)
-
-        if (!foundEvent) {
-            return res.status(404).json({ message: 'Event not found' })
-        }
-
-        for(let oneAttendee of foundEvent.attendees){
-            if(oneAttendee === req.user._id){
-                return res.status(409).json({ message: 'User is already registered' })
-            }
-        }
-
-        const generateNumericId = customAlphabet('0123456789', 12)
-        const uniqueCode = generateNumericId()
-
-        const createdInvite = await Invite.create({
-            event: req.params.eventId,
-            user: req.user._id,
-            code: uniqueCode
-        })
-        const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId, { $push: { attendees: req.user._id } }, { returnDocument: 'after', runValidators: true })
-
-        res.status(201).json(createdInvite)
-    } catch (err) {
-        if (err.name === 'ValidationError') {
-            return res.status(400).json({ message: err.message })
-        }
-        if (err.code === 11000) {
-            return res.status(409).json({ message: 'Barcode collision, please try again' });
-        }
-        console.log(err)
-        return res.status(500).json({ message: 'Internal Server Error' })
-    }
-}
-
-async function getOneInvite(req, res) {
-    try {
-        const foundInvite = await Invite.findById(req.params.inviteId).populate('event').populate('user')
-        if (!foundInvite) {
-            return res.status(404).json({ message: 'Invite not found' })
-        }
-        res.status(200).json(foundInvite)
-    } catch (err) {
-        console.log(err)
-        return res.status(500).json({ message: 'Internal Server Error' })
-    }
-}
-
-async function deleteOneInvite(req, res) {
-    try {
-        const foundInvite = await Invite.findById(req.params.inviteId)
-        if (!foundInvite) {
-            return res.status(404).json({ message: 'Invite not found' })
-        }
-
-        if (!foundInvite.user._id.equals(req.user._id)) {
-            return res.status(403).json({ message: 'Cannot delete this invite' })
-        }
-
-        await Invite.findByIdAndDelete(req.params.inviteId)
-        await Event.findByIdAndUpdate(foundInvite.event, { $pull: { attendees: req.user._id } }, { returnDocument: 'after', runValidators: true })
-
-        res.sendStatus(204)
-    } catch (err) {
-        console.log(err)
-        return res.status(500).json({ message: 'Internal Server Error' })
-    }
-}
-
 async function addGuest(req, res) {
     try {
-        const foundEvent = await Event.findById(req.params.eventId)
+        const foundEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
         if (!foundEvent) {
             return res.status(404).json({ message: 'Event not found' })
         }
@@ -264,7 +189,7 @@ async function addGuest(req, res) {
 
 async function removeGuest(req, res) {
     try {
-        const foundEvent = await Event.findById(req.params.eventId)
+        const foundEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
         if (!foundEvent) {
             return res.status(404).json({ message: 'Event not found' })
         }
@@ -297,10 +222,6 @@ module.exports = {
 
     getAllTypes,
     getAllCategories,
-
-    createInvite,
-    getOneInvite,
-    deleteOneInvite,
 
     addGuest,
     removeGuest
