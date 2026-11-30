@@ -22,7 +22,11 @@ var guestRoutes = require('./routes/guest.routes.js');
 
 var eventRoutes = require('./routes/event.routes.js');
 
-var adminRoutes = require('./routes/admin.routes.js'); // Middleware
+var adminRoutes = require('./routes/admin.routes.js');
+
+var inviteRoutes = require('./routes/invite.routes.js');
+
+var creatorRequestRoutes = require('./routes/creatorRequest.routes.js'); // Middleware
 
 
 app.use(cors({
@@ -34,7 +38,9 @@ app.use(morgan('dev')); // Routes
 app.use('/auth', authRoutes);
 app.use('/guests', guestRoutes);
 app.use('/events', eventRoutes);
-app.use('/admin', adminRoutes); // connect to database and listen on Port 3000
+app.use('/admin', adminRoutes);
+app.use('/invites', inviteRoutes);
+app.use('/creator-requests', creatorRequestRoutes); // connect to database and listen on Port 3000
 
 function startServer() {
   var PORT;
