@@ -2,6 +2,11 @@ const Guest = require('../models/Guest')
 
 async function createOneGuest(req, res) {
     try {
+
+        if(!req.user.role === 'creator'){
+            return res.status(401).json({message: 'Unauthorized'})
+        }
+
         const { fullName, email, phoneNumber, profileImage } = req.body
         const createdGuest = await Guest.create({ fullName, email, phoneNumber, profileImage, creator: req.user._id })
 
@@ -34,7 +39,7 @@ async function getOneGuest(req, res) {
         const foundGuest = await Guest.findById(req.params.guestId)
 
         if (!foundGuest) {
-            return res.status(404).json({ message: 'Guest Not Found' })
+            return res.status(404).json({ message: 'Guest not found' })
         }
 
         res.status(200).json(foundGuest)
@@ -49,11 +54,11 @@ async function updateOneGuest(req, res) {
         const foundGuest = await Guest.findById(req.params.guestId)
 
         if (!foundGuest) {
-            return res.status(404).json({ message: 'Guest Not Found' })
+            return res.status(404).json({ message: 'Guest not found' })
         }
 
         if(!foundGuest.creator.equals(req.user._id)){
-            return res.status(403).json({ message: 'Cannot Update This Guest' })
+            return res.status(403).json({ message: 'Cannot update this guest' })
         }
 
         const { fullName, email, phoneNumber, profileImage } = req.body
@@ -78,11 +83,11 @@ async function deleteOneGuest(req, res) {
         const foundGuest = await Guest.findById(req.params.guestId)
 
         if (!foundGuest) {
-            return res.status(404).json({ message: 'Guest Not Found' })
+            return res.status(404).json({ message: 'Guest not found' })
         }
 
         if(!foundGuest.creator.equals(req.user._id)){
-            return res.status(403).json({ message: 'Cannot Delete This Guest' })
+            return res.status(403).json({ message: 'Cannot delete this guest' })
         }
 
         await Guest.findByIdAndDelete(req.params.guestId)
