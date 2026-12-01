@@ -44,7 +44,7 @@ async function createOneEvent(req, res) {
 
 async function getAllEvents(req, res) {
     try {
-        const allEvents = await Event.find().populate('type').populate('category')
+        const allEvents = await Event.find().populate('type').populate('category').populate('guests')
         res.status(200).json(allEvents)
     } catch (err) {
         console.log(err)

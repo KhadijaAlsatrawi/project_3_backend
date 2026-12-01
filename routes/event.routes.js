@@ -7,13 +7,13 @@ const validateGuestObjectId = require('../middleware/validateGuestObjectId')
 
 
 router.post("/", verifyToken,standardLimiter, eventController.createOneEvent );
-router.get("/", verifyToken, standardLimiter, eventController.getAllEvents );
+router.get("/", standardLimiter, eventController.getAllEvents );
 router.get("/my-events", verifyToken, standardLimiter, eventController.getMyEvents );
 
 router.get('/types', verifyToken, standardLimiter, eventController.getAllTypes)
 router.get('/categories', verifyToken, standardLimiter, eventController.getAllCategories)
 
-router.get("/:eventId", verifyToken, validateEventObjectId, standardLimiter,eventController.getOneEvent );
+router.get("/:eventId", validateEventObjectId, standardLimiter,eventController.getOneEvent );
 router.put("/:eventId", verifyToken, validateEventObjectId, standardLimiter,eventController.updateOneEvent );
 router.delete("/:eventId", verifyToken, validateEventObjectId, standardLimiter,eventController.deleteOneEvent );
 
