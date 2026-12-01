@@ -24,6 +24,8 @@ async function createOneEvent(req, res) {
             date: req.body.date,
             time: req.body.time,
             location: req.body.location,
+            latitude: req.body.latitude,
+            longitude: req.body.longitude,
             description: req.body.description,
             numberOfAttendees: req.body.numberOfAttendees,
             type: req.body.type,
