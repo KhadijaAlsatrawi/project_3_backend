@@ -15,9 +15,11 @@ var upload = require('../middleware/upload');
 
 var resizeImage = require('../middleware/resizeImage');
 
-router.post("/", verifyToken, standardLimiter, upload.single("profileImage"), resizeImage, guestController.createOneGuest);
+var verifyCreator = require('../middleware/verifyCreator');
+
+router.post("/", verifyToken, standardLimiter, upload.single("profileImage"), resizeImage, verifyCreator, guestController.createOneGuest);
 router.get("/", standardLimiter, guestController.getAllGuest);
-router.get("/:guestId", verifyToken, validateGuestObjectId, standardLimiter, guestController.getOneGuest);
-router.put("/:guestId", verifyToken, validateGuestObjectId, upload.single("profileImage"), resizeImage, standardLimiter, guestController.updateOneGuest);
-router["delete"]("/:guestId", verifyToken, validateGuestObjectId, standardLimiter, guestController.deleteOneGuest);
+router.get("/:guestId", verifyToken, validateGuestObjectId, standardLimiter, verifyCreator, guestController.getOneGuest);
+router.put("/:guestId", verifyToken, validateGuestObjectId, upload.single("profileImage"), resizeImage, verifyCreator, standardLimiter, guestController.updateOneGuest);
+router["delete"]("/:guestId", verifyToken, validateGuestObjectId, standardLimiter, verifyCreator, guestController.deleteOneGuest);
 module.exports = router;
