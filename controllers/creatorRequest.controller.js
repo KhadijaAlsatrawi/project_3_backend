@@ -1,24 +1,32 @@
 const User = require("../models/User")
+const Role = require("../models/Role")
 
-async function requestCreator(req, res){
-    try{
+async function requestCreator(req, res) {
+    try {
+        const userRole = await Role.findOne({ name: "user" })
+
+        if (!userRole) {
+            return res.status(500).json({
+                message: "User role not found"
+            })
+        }
+
         const updatedUser = await User.findOneAndUpdate(
             {
-                // which user should we update
                 _id: req.user._id,
-                role: "user",
-                creatorRequest: { $in: ["none", "rejected"]}
+                role: userRole._id,
+                $or: [
+                    { creatorRequest: { $in: ["none", "rejected"] } },
+                    { creatorRequest: { $exists: false } }
+                ]
             },
-            // update to pending
             {
                 creatorRequest: "pending"
             },
-            // return updated document
-            {returnDocument: "after"}
-            // excludes the password
-        ).select("-password")
+            { returnDocument: "after", runValidators: true }
+        ).select("-hashedPassword")
 
-        if(!updatedUser){
+        if (!updatedUser) {
             return res.status(400).json({
                 message: "You can't submit another request"
             })
@@ -26,25 +34,28 @@ async function requestCreator(req, res){
 
         res.status(200).json(updatedUser)
 
-    } catch(err) {
+    } catch (err) {
         console.log(err)
+
         res.status(500).json({
             message: "Internal Server Error"
         })
-
     }
 }
 
-async function getCreatorRequests(req, res){
-    try{
+async function getCreatorRequests(req, res) {
+    try {
         const requests = await User.find({
             creatorRequest: "pending"
-        }).select("username email role creatorRequest")
+        })
+        .select("fullName email role creatorRequest")
+        .populate("role")
 
-        res.status(300).json(requests)
+        res.status(200).json(requests)
 
-    } catch(err){
+    } catch (err) {
         console.log(err)
+
         res.status(500).json({
             message: "Internal Server Error"
         })
@@ -53,18 +64,27 @@ async function getCreatorRequests(req, res){
 
 async function acceptCreatorRequest(req, res) {
     try {
+        const userRole = await Role.findOne({ name: "user" })
+        const creatorRole = await Role.findOne({ name: "creator" })
+
+        if (!userRole || !creatorRole) {
+            return res.status(500).json({
+                message: "Required role not found"
+            })
+        }
+
         const updatedUser = await User.findOneAndUpdate(
             {
                 _id: req.params.userId,
                 creatorRequest: "pending",
-                role: "user"
+                role: userRole._id
             },
             {
-                role: "creator",
+                role: creatorRole._id,
                 creatorRequest: "accepted"
             },
-            { returnDocument: "after" }
-        ).select("-password")
+            { returnDocument: "after", runValidators: true }
+        ).select("-hashedPassword")
 
         if (!updatedUser) {
             return res.status(404).json({
@@ -76,6 +96,7 @@ async function acceptCreatorRequest(req, res) {
 
     } catch (err) {
         console.log(err)
+
         res.status(500).json({
             message: "Internal Server Error"
         })
@@ -84,17 +105,25 @@ async function acceptCreatorRequest(req, res) {
 
 async function rejectCreatorRequest(req, res) {
     try {
+        const userRole = await Role.findOne({ name: "user" })
+
+        if (!userRole) {
+            return res.status(500).json({
+                message: "User role not found"
+            })
+        }
+
         const updatedUser = await User.findOneAndUpdate(
             {
                 _id: req.params.userId,
                 creatorRequest: "pending",
-                role: "user"
+                role: userRole._id
             },
             {
                 creatorRequest: "rejected"
             },
-            { returnDocument: "after" }
-        ).select("-password")
+            { returnDocument: "after", runValidators: true }
+        ).select("-hashedPassword")
 
         if (!updatedUser) {
             return res.status(404).json({
@@ -106,6 +135,7 @@ async function rejectCreatorRequest(req, res) {
 
     } catch (err) {
         console.log(err)
+
         res.status(500).json({
             message: "Internal Server Error"
         })
