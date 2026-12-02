@@ -225,49 +225,127 @@ async function getAllCategories(req, res) {
 async function addGuest(req, res) {
     try {
         const foundEvent = await Event.findById(req.params.eventId)
+
         if (!foundEvent) {
-            return res.status(404).json({ message: 'Event not found' })
+            return res.status(404).json({
+                message: 'Event not found'
+            })
         }
 
+        // Check whether the creator owns the event
         if (!foundEvent.creator.equals(req.user._id)) {
-            return res.status(403).json({ message: 'Cannot update this event' })
+            return res.status(403).json({
+                message: 'Cannot update this event'
+            })
         }
 
-        for(let oneGuest of foundEvent.guests){
-            if(oneGuest.equals(req.body.guestId)){
-                return res.status(409).json({ message: 'Guest is already added' })
+        // Check whether the guest ID is provided and valid
+        if (
+            typeof req.body.guestId !== "string" ||
+            !/^[a-fA-F0-9]{24}$/.test(req.body.guestId)
+        ) {
+            return res.status(400).json({
+                message: 'Invalid guest ID'
+            })
+        }
+
+        // Check whether the guest exists
+        const foundGuest = await Guest.findById(req.body.guestId)
+
+        if (!foundGuest) {
+            return res.status(404).json({
+                message: 'Guest not found'
+            })
+        }
+
+        // Check whether the guest is already added
+        for (let oneGuest of foundEvent.guests) {
+            if (oneGuest.equals(req.body.guestId)) {
+                return res.status(409).json({
+                    message: 'Guest is already added'
+                })
             }
         }
 
-        const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId, { $push: { guests: req.body.guestId } }, { returnDocument: 'after', runValidators: true })
+        // Add the guest to the event
+        const updatedEvent = await Event.findByIdAndUpdate(
+            req.params.eventId,
+            {
+                $addToSet: {
+                    guests: req.body.guestId
+                }
+            },
+            {
+                returnDocument: 'after',
+                runValidators: true
+            }
+        ).populate('guests')
+
         res.status(200).json(updatedEvent)
+
     } catch (err) {
         console.log(err)
-        return res.status(500).json({ message: 'Internal Server Error' })
+
+        res.status(500).json({
+            message: 'Internal Server Error'
+        })
     }
 }
 
 async function removeGuest(req, res) {
     try {
-        const foundEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests').populate('attendees')
+        const foundEvent = await Event.findById(req.params.eventId)
+            .populate('type')
+            .populate('category')
+            .populate('guests')
+            .populate('attendees')
+
         if (!foundEvent) {
-            return res.status(404).json({ message: 'Event not found' })
+            return res.status(404).json({
+                message: 'Event not found'
+            })
         }
 
+        // Check whether the creator owns the event
         if (!foundEvent.creator.equals(req.user._id)) {
-            return res.status(403).json({ message: 'Cannot update this event' })
+            return res.status(403).json({
+                message: 'Cannot update this event'
+            })
         }
 
-        const isAdded = foundEvent.guests.some((g) => g._id.equals(req.params.guestId))
+        // Check whether the guest is added to the event
+        const isAdded = foundEvent.guests.some(
+            (oneGuest) => oneGuest._id.equals(req.params.guestId)
+        )
+
         if (!isAdded) {
-            return res.status(409).json({ message: 'Guest is not added' })
+            return res.status(409).json({
+                message: 'Guest is not added'
+            })
         }
 
-        const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId, { $pull: { guests: req.params.guestId } }, { returnDocument: 'after', runValidators: true })
+        // Remove the guest from the event
+        const updatedEvent = await Event.findByIdAndUpdate(
+            req.params.eventId,
+            {
+                $pull: {
+                    guests: req.params.guestId
+                }
+            },
+            {
+                returnDocument: 'after',
+                runValidators: true
+            }
+        ).populate('guests')
+
         res.status(200).json(updatedEvent)
+
     } catch (err) {
         console.log(err)
-        return res.status(500).json({ message: 'Internal Server Error' })
+
+        res.status(500).json({
+            message: 'Internal Server Error'
+        })
     }
 }
 
@@ -278,10 +356,8 @@ module.exports = {
     createOneEvent,
     updateOneEvent,
     deleteOneEvent,
-
     getAllTypes,
     getAllCategories,
-
     addGuest,
     removeGuest
 }
