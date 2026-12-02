@@ -39,6 +39,10 @@ const eventSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    eventImage: {
+      type: String,
+      trim: true,
+    },
     numberOfAttendees: {
       type: Number,
       required: true,

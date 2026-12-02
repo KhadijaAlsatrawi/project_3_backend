@@ -4,18 +4,47 @@ const Category = require("../models/Category");
 const Invite = require("../models/Invite");
 const Guest = require("../models/Guest")
 const { customAlphabet } = require('nanoid');
+const fs = require("fs");
+const path = require("path");
 
 const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/
+const eventImageDirectory = path.resolve(__dirname, "../uploads/events");
+
+async function removeEventImageFile(filePath) {
+    if (!filePath) return;
+
+    try {
+        await fs.promises.unlink(filePath);
+    } catch (error) {
+        if (error.code !== "ENOENT") {
+            console.error("Failed to remove event image:", error);
+        }
+    }
+}
+
+function getStoredEventImagePath(imageUrl) {
+    if (typeof imageUrl !== "string" || !imageUrl.startsWith("/uploads/events/")) {
+        return null;
+    }
+
+    return path.join(eventImageDirectory, path.basename(imageUrl));
+}
+
+async function removeStoredEventImage(imageUrl) {
+    await removeEventImageFile(getStoredEventImagePath(imageUrl));
+}
 
 async function createOneEvent(req, res) {
     try {
         if(req.user.role !== 'creator'){
+            await removeEventImageFile(req.file?.path);
             return res.status(401).json({message: 'Unauthorized'})
         }
 
-        const validTime = req.body.time.match(timeRegex)
+        const validTime = typeof req.body.time === "string" && req.body.time.match(timeRegex)
 
         if(!validTime){
+            await removeEventImageFile(req.file?.path);
             return res.status(400).json({ message: 'Invalid time format'})
         }
 
@@ -27,6 +56,7 @@ async function createOneEvent(req, res) {
             latitude: req.body.latitude,
             longitude: req.body.longitude,
             description: req.body.description,
+            eventImage: req.file ? `/uploads/events/${req.file.filename}` : undefined,
             numberOfAttendees: req.body.numberOfAttendees,
             type: req.body.type,
             category: req.body.category,
@@ -36,6 +66,7 @@ async function createOneEvent(req, res) {
 
         res.status(201).json(newEvent)
     } catch (err) {
+        await removeEventImageFile(req.file?.path);
         if (err.name === 'ValidationError') {
             return res.status(400).json({ message: err.message })
         }
@@ -82,16 +113,19 @@ async function updateOneEvent(req, res) {
     try {
         const oneEvent = await Event.findById(req.params.eventId).populate('type').populate('category').populate('guests')
         if (!oneEvent) {
+            await removeEventImageFile(req.file?.path);
             return res.status(404).json({ message: 'Event not found' })
         }
 
         if (!oneEvent.creator.equals(req.user._id)) {
+            await removeEventImageFile(req.file?.path);
             return res.status(403).json({ message: 'Cannot Update This Event' })
         }
 
-        const validTime = req.body.time.match(timeRegex)
+        const validTime = typeof req.body.time === "string" && req.body.time.match(timeRegex)
 
         if(!validTime){
+            await removeEventImageFile(req.file?.path);
             return res.status(400).json({ message: 'Invalid time format'})
         }
 
@@ -100,16 +134,26 @@ async function updateOneEvent(req, res) {
             date: req.body.date,
             time: req.body.time,
             location: req.body.location,
+            latitude: req.body.latitude,
+            longitude: req.body.longitude,
             description: req.body.description,
+            eventImage: req.file
+                ? `/uploads/events/${req.file.filename}`
+                : oneEvent.eventImage,
             numberOfAttendees: req.body.numberOfAttendees,
             type: req.body.type,
             category: req.body.category,
-            guests: req.body.guests,
+            guests: req.body.guests !== undefined ? req.body.guests : oneEvent.guests,
             creator: req.user._id,
         }, { returnDocument: 'after', runValidators: true })
- 
+
+        if (req.file && oneEvent.eventImage) {
+            await removeStoredEventImage(oneEvent.eventImage);
+        }
+
         res.status(200).json(updateEvent)
     } catch (err) {
+        await removeEventImageFile(req.file?.path);
         console.log(err);
         if (err.name === "ValidationError") {
             return res.status(400).json({
@@ -135,6 +179,7 @@ async function deleteOneEvent(req, res) {
         }
 
         await Event.findByIdAndDelete(req.params.eventId)
+        await removeStoredEventImage(foundEvent.eventImage)
         res.status(204).send()
     } catch (err) {
         console.log(err)

@@ -4,9 +4,10 @@ const verifyToken = require('../middleware/verifyToken')
 const { standardLimiter } = require('../Middleware/rateLimiters')
 const validateEventObjectId = require('../middleware/validateEventObjectId')
 const validateGuestObjectId = require('../middleware/validateGuestObjectId')
+const uploadEventImage = require('../middleware/uploadEventImage')
 
 
-router.post("/", verifyToken,standardLimiter, eventController.createOneEvent );
+router.post("/", verifyToken, standardLimiter, uploadEventImage, eventController.createOneEvent );
 router.get("/", standardLimiter, eventController.getAllEvents );
 router.get("/my-events", verifyToken, standardLimiter, eventController.getMyEvents );
 
@@ -14,7 +15,7 @@ router.get('/types', verifyToken, standardLimiter, eventController.getAllTypes)
 router.get('/categories', verifyToken, standardLimiter, eventController.getAllCategories)
 
 router.get("/:eventId", validateEventObjectId, standardLimiter,eventController.getOneEvent );
-router.put("/:eventId", verifyToken, validateEventObjectId, standardLimiter,eventController.updateOneEvent );
+router.put("/:eventId", verifyToken, validateEventObjectId, standardLimiter, uploadEventImage, eventController.updateOneEvent );
 router.delete("/:eventId", verifyToken, validateEventObjectId, standardLimiter,eventController.deleteOneEvent );
 
 router.post('/:eventId/add-guest', verifyToken, validateEventObjectId, standardLimiter, eventController.addGuest)
