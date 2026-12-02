@@ -11,5 +11,5 @@ var verifyAdmin = require("../middleware/verifyAdmin");
 router.post("/", verifyToken, creatorRequestController.requestCreator);
 router.get("/", verifyToken, verifyAdmin, creatorRequestController.getCreatorRequests);
 router.put("/:userId/accept", verifyToken, verifyAdmin, creatorRequestController.acceptCreatorRequest);
-router.put("/:userId", verifyToken, verifyAdmin, creatorRequestController.rejectCreatorRequest);
+router.put("/:userId/reject", verifyToken, verifyAdmin, creatorRequestController.rejectCreatorRequest);
 module.exports = router;

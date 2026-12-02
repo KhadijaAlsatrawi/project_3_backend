@@ -2,35 +2,58 @@
 
 var User = require("../models/User");
 
+var Role = require("../models/Role");
+
 function requestCreator(req, res) {
-  var updatedUser;
+  var userRole, updatedUser;
   return regeneratorRuntime.async(function requestCreator$(_context) {
     while (1) {
       switch (_context.prev = _context.next) {
         case 0:
           _context.prev = 0;
           _context.next = 3;
-          return regeneratorRuntime.awrap(User.findOneAndUpdate({
-            // which user should we update
-            _id: req.user._id,
-            role: "user",
-            creatorRequest: {
-              $in: ["none", "rejected"]
-            }
-          }, // update to pending
-          {
-            creatorRequest: "pending"
-          }, // return updated document
-          {
-            returnDocument: "after"
-          } // excludes the password
-          ).select("-password"));
+          return regeneratorRuntime.awrap(Role.findOne({
+            name: "user"
+          }));
 
         case 3:
+          userRole = _context.sent;
+
+          if (userRole) {
+            _context.next = 6;
+            break;
+          }
+
+          return _context.abrupt("return", res.status(500).json({
+            message: "User role not found"
+          }));
+
+        case 6:
+          _context.next = 8;
+          return regeneratorRuntime.awrap(User.findOneAndUpdate({
+            _id: req.user._id,
+            role: userRole._id,
+            $or: [{
+              creatorRequest: {
+                $in: ["none", "rejected"]
+              }
+            }, {
+              creatorRequest: {
+                $exists: false
+              }
+            }]
+          }, {
+            creatorRequest: "pending"
+          }, {
+            returnDocument: "after",
+            runValidators: true
+          }).select("-hashedPassword"));
+
+        case 8:
           updatedUser = _context.sent;
 
           if (updatedUser) {
-            _context.next = 6;
+            _context.next = 11;
             break;
           }
 
@@ -38,25 +61,25 @@ function requestCreator(req, res) {
             message: "You can't submit another request"
           }));
 
-        case 6:
+        case 11:
           res.status(200).json(updatedUser);
-          _context.next = 13;
+          _context.next = 18;
           break;
 
-        case 9:
-          _context.prev = 9;
+        case 14:
+          _context.prev = 14;
           _context.t0 = _context["catch"](0);
           console.log(_context.t0);
           res.status(500).json({
             message: "Internal Server Error"
           });
 
-        case 13:
+        case 18:
         case "end":
           return _context.stop();
       }
     }
-  }, null, null, [[0, 9]]);
+  }, null, null, [[0, 14]]);
 }
 
 function getCreatorRequests(req, res) {
@@ -69,11 +92,11 @@ function getCreatorRequests(req, res) {
           _context2.next = 3;
           return regeneratorRuntime.awrap(User.find({
             creatorRequest: "pending"
-          }).select("username email role creatorRequest"));
+          }).select("fullName email role creatorRequest").populate("role"));
 
         case 3:
           requests = _context2.sent;
-          res.status(300).json(requests);
+          res.status(200).json(requests);
           _context2.next = 11;
           break;
 
@@ -94,29 +117,55 @@ function getCreatorRequests(req, res) {
 }
 
 function acceptCreatorRequest(req, res) {
-  var updatedUser;
+  var userRole, creatorRole, updatedUser;
   return regeneratorRuntime.async(function acceptCreatorRequest$(_context3) {
     while (1) {
       switch (_context3.prev = _context3.next) {
         case 0:
           _context3.prev = 0;
           _context3.next = 3;
+          return regeneratorRuntime.awrap(Role.findOne({
+            name: "user"
+          }));
+
+        case 3:
+          userRole = _context3.sent;
+          _context3.next = 6;
+          return regeneratorRuntime.awrap(Role.findOne({
+            name: "creator"
+          }));
+
+        case 6:
+          creatorRole = _context3.sent;
+
+          if (!(!userRole || !creatorRole)) {
+            _context3.next = 9;
+            break;
+          }
+
+          return _context3.abrupt("return", res.status(500).json({
+            message: "Required role not found"
+          }));
+
+        case 9:
+          _context3.next = 11;
           return regeneratorRuntime.awrap(User.findOneAndUpdate({
             _id: req.params.userId,
             creatorRequest: "pending",
-            role: "user"
+            role: userRole._id
           }, {
-            role: "creator",
+            role: creatorRole._id,
             creatorRequest: "accepted"
           }, {
-            returnDocument: "after"
-          }).select("-password"));
+            returnDocument: "after",
+            runValidators: true
+          }).select("-hashedPassword"));
 
-        case 3:
+        case 11:
           updatedUser = _context3.sent;
 
           if (updatedUser) {
-            _context3.next = 6;
+            _context3.next = 14;
             break;
           }
 
@@ -124,50 +173,69 @@ function acceptCreatorRequest(req, res) {
             message: "Pending request not found"
           }));
 
-        case 6:
+        case 14:
           res.status(200).json(updatedUser);
-          _context3.next = 13;
+          _context3.next = 21;
           break;
 
-        case 9:
-          _context3.prev = 9;
+        case 17:
+          _context3.prev = 17;
           _context3.t0 = _context3["catch"](0);
           console.log(_context3.t0);
           res.status(500).json({
             message: "Internal Server Error"
           });
 
-        case 13:
+        case 21:
         case "end":
           return _context3.stop();
       }
     }
-  }, null, null, [[0, 9]]);
+  }, null, null, [[0, 17]]);
 }
 
 function rejectCreatorRequest(req, res) {
-  var updatedUser;
+  var userRole, updatedUser;
   return regeneratorRuntime.async(function rejectCreatorRequest$(_context4) {
     while (1) {
       switch (_context4.prev = _context4.next) {
         case 0:
           _context4.prev = 0;
           _context4.next = 3;
+          return regeneratorRuntime.awrap(Role.findOne({
+            name: "user"
+          }));
+
+        case 3:
+          userRole = _context4.sent;
+
+          if (userRole) {
+            _context4.next = 6;
+            break;
+          }
+
+          return _context4.abrupt("return", res.status(500).json({
+            message: "User role not found"
+          }));
+
+        case 6:
+          _context4.next = 8;
           return regeneratorRuntime.awrap(User.findOneAndUpdate({
             _id: req.params.userId,
             creatorRequest: "pending",
-            role: "user"
+            role: userRole._id
           }, {
             creatorRequest: "rejected"
           }, {
-            returnDocument: "after"
-          }).select("-password"));
+            returnDocument: "after",
+            runValidators: true
+          }).select("-hashedPassword"));
 
-        case 3:
+        case 8:
           updatedUser = _context4.sent;
 
           if (updatedUser) {
-            _context4.next = 6;
+            _context4.next = 11;
             break;
           }
 
@@ -175,25 +243,25 @@ function rejectCreatorRequest(req, res) {
             message: "Pending request not found"
           }));
 
-        case 6:
+        case 11:
           res.status(200).json(updatedUser);
-          _context4.next = 13;
+          _context4.next = 18;
           break;
 
-        case 9:
-          _context4.prev = 9;
+        case 14:
+          _context4.prev = 14;
           _context4.t0 = _context4["catch"](0);
           console.log(_context4.t0);
           res.status(500).json({
             message: "Internal Server Error"
           });
 
-        case 13:
+        case 18:
         case "end":
           return _context4.stop();
       }
     }
-  }, null, null, [[0, 9]]);
+  }, null, null, [[0, 14]]);
 }
 
 module.exports = {
