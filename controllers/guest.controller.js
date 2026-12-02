@@ -26,7 +26,7 @@ async function createOneGuest(req, res) {
 
 async function getAllGuest(req, res) {
     try {
-        const allGuests = await Guest.find({ creator: req.user._id })
+        const allGuests = await Guest.find().select("fullName profileImage creator")
         res.status(200).json(allGuests)
     } catch (err) {
         console.log(err)

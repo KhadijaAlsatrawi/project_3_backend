@@ -72,9 +72,7 @@ function getAllGuest(req, res) {
         case 0:
           _context2.prev = 0;
           _context2.next = 3;
-          return regeneratorRuntime.awrap(Guest.find({
-            creator: req.user._id
-          }));
+          return regeneratorRuntime.awrap(Guest.find().select("fullName profileImage creator"));
 
         case 3:
           allGuests = _context2.sent;
