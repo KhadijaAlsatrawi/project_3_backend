@@ -1,7 +1,7 @@
 const router = require('express').Router()
 const eventController = require('../controllers/event.controller')
 const verifyToken = require('../middleware/verifyToken')
-const { standardLimiter } = require('../Middleware/rateLimiters')
+const { standardLimiter } = require('../middleware/rateLimiters')
 const validateEventObjectId = require('../middleware/validateEventObjectId')
 const validateGuestObjectId = require('../middleware/validateGuestObjectId')
 const upload = require('../middleware/upload')

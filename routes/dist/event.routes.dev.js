@@ -6,7 +6,7 @@ var eventController = require('../controllers/event.controller');
 
 var verifyToken = require('../middleware/verifyToken');
 
-var _require = require('../Middleware/rateLimiters'),
+var _require = require('../middleware/rateLimiters'),
     standardLimiter = _require.standardLimiter;
 
 var validateEventObjectId = require('../middleware/validateEventObjectId');
