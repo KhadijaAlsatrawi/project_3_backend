@@ -9,7 +9,7 @@ const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/
 
 async function createOneEvent(req, res) {
     try {
-        if(!req.user.role === 'creator'){
+        if(req.user.role !== 'creator'){
             return res.status(401).json({message: 'Unauthorized'})
         }
 
@@ -200,10 +200,9 @@ async function removeGuest(req, res) {
             return res.status(403).json({ message: 'Cannot update this event' })
         }
 
-        for(let oneGuest of foundEvent.guests){
-            if(!oneGuest === req.params.guestId){
-                return res.status(409).json({ message: 'Guest is not added' })
-            }
+        const isAdded = foundEvent.guests.some((g) => g._id.equals(req.params.guestId))
+        if (!isAdded) {
+            return res.status(409).json({ message: 'Guest is not added' })
         }
 
         const updatedEvent = await Event.findByIdAndUpdate(req.params.eventId, { $pull: { guests: req.params.guestId } }, { returnDocument: 'after', runValidators: true })
