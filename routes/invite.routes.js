@@ -1,7 +1,7 @@
 const router = require('express').Router()
 const inviteController = require('../controllers/invite.controller')
 const verifyToken = require('../middleware/verifyToken')
-const { standardLimiter } = require('../Middleware/rateLimiters')
+const { standardLimiter } = require('../middleware/rateLimiters')
 const validateEventObjectId = require('../middleware/validateEventObjectId')
 const validateInviteObjectId = require('../middleware/validateInviteObjectId')
 

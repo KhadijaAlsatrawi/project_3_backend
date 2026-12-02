@@ -8,7 +8,7 @@ const fs = require("fs");
 const path = require("path");
 
 const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/
-const eventImageDirectory = path.resolve(__dirname, "../uploads/events");
+const eventImageDirectory = path.resolve(__dirname, "../uploads");
 
 async function removeEventImageFile(filePath) {
     if (!filePath) return;
@@ -23,11 +23,26 @@ async function removeEventImageFile(filePath) {
 }
 
 function getStoredEventImagePath(imageUrl) {
-    if (typeof imageUrl !== "string" || !imageUrl.startsWith("/uploads/events/")) {
-        return null;
+    if (typeof imageUrl !== "string") {
+        return null
     }
 
-    return path.join(eventImageDirectory, path.basename(imageUrl));
+    if (imageUrl.startsWith("/uploads/events/")) {
+        return path.join(
+            eventImageDirectory,
+            "events",
+            path.basename(imageUrl)
+        )
+    }
+
+    if (imageUrl.startsWith("/uploads/")) {
+        return path.join(
+            eventImageDirectory,
+            path.basename(imageUrl)
+        )
+    }
+
+    return null
 }
 
 async function removeStoredEventImage(imageUrl) {
@@ -56,7 +71,6 @@ async function createOneEvent(req, res) {
             latitude: req.body.latitude,
             longitude: req.body.longitude,
             description: req.body.description,
-            eventImage: req.file ? `/uploads/events/${req.file.filename}` : undefined,
             numberOfAttendees: req.body.numberOfAttendees,
             type: req.body.type,
             category: req.body.category,
@@ -138,17 +152,15 @@ async function updateOneEvent(req, res) {
             latitude: req.body.latitude,
             longitude: req.body.longitude,
             description: req.body.description,
-            eventImage: req.file
-                ? `/uploads/events/${req.file.filename}`
-                : oneEvent.eventImage,
+            eventImage: req.imagePath || oneEvent.eventImage,
             numberOfAttendees: req.body.numberOfAttendees,
             type: req.body.type,
             category: req.body.category,
             guests: req.body.guests !== undefined ? req.body.guests : oneEvent.guests,
             creator: req.user._id,
         }, { returnDocument: 'after', runValidators: true })
-
-        if (req.file && oneEvent.eventImage) {
+        
+        if (req.imagePath && oneEvent.eventImage) {
             await removeStoredEventImage(oneEvent.eventImage);
         }
 

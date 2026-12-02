@@ -13,11 +13,7 @@ var validateEventObjectId = require('../middleware/validateEventObjectId');
 
 var validateGuestObjectId = require('../middleware/validateGuestObjectId');
 
-var uploadEventImage = require('../middleware/uploadEventImage');
-
 var verifyCreator = require('../middleware/verifyCreator');
-
-router.post("/", verifyToken, standardLimiter, uploadEventImage, eventController.createOneEvent);
 
 var upload = require('../middleware/upload');
 
@@ -29,7 +25,7 @@ router.get("/my-events", verifyToken, standardLimiter, eventController.getMyEven
 router.get('/types', verifyToken, standardLimiter, eventController.getAllTypes);
 router.get('/categories', verifyToken, standardLimiter, eventController.getAllCategories);
 router.get("/:eventId", validateEventObjectId, standardLimiter, eventController.getOneEvent);
-router.put("/:eventId", verifyToken, validateEventObjectId, standardLimiter, uploadEventImage, verifyCreator, eventController.updateOneEvent);
+router.put("/:eventId", verifyToken, validateEventObjectId, standardLimiter, upload.single("eventImage"), resizeImage, verifyCreator, eventController.updateOneEvent);
 router["delete"]("/:eventId", verifyToken, validateEventObjectId, standardLimiter, verifyCreator, eventController.deleteOneEvent);
 router.post('/:eventId/add-guest', verifyToken, validateEventObjectId, standardLimiter, eventController.addGuest);
 router.post('/:eventId/:guestId', verifyToken, validateEventObjectId, validateGuestObjectId, standardLimiter, eventController.removeGuest);
