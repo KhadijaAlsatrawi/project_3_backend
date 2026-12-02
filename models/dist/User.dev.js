@@ -23,6 +23,10 @@ var userSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Role'
   },
+  profileImage: {
+    type: String,
+    "default": ""
+  },
   creatorRequest: {
     type: String,
     "enum": ["none", "pending", "accepted", "rejected"],

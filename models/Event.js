@@ -77,7 +77,11 @@ const eventSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
 
-    },
+    },  
+    eventImage: {
+      type: String,
+      default: ""
+    },  
   },
   { timestamps: true },
 );

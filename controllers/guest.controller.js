@@ -7,8 +7,8 @@ async function createOneGuest(req, res) {
             return res.status(401).json({message: 'Unauthorized'})
         }
 
-        const { fullName, email, phoneNumber, profileImage } = req.body
-        const createdGuest = await Guest.create({ fullName, email, phoneNumber, profileImage, creator: req.user._id })
+        const { fullName, email, phoneNumber } = req.body
+        const createdGuest = await Guest.create({ fullName, email, phoneNumber, profileImage: req.imagePath, creator: req.user._id })
 
         res.status(201).json(createdGuest)
     } catch (err) {
@@ -26,7 +26,7 @@ async function createOneGuest(req, res) {
 
 async function getAllGuest(req, res) {
     try {
-        const allGuests = await Guest.find({ creator: req.user._id })
+        const allGuests = await Guest.find().select("fullName profileImage creator")
         res.status(200).json(allGuests)
     } catch (err) {
         console.log(err)
@@ -61,8 +61,8 @@ async function updateOneGuest(req, res) {
             return res.status(403).json({ message: 'Cannot update this guest' })
         }
 
-        const { fullName, email, phoneNumber, profileImage } = req.body
-        const updatedGuest = await Guest.findByIdAndUpdate(req.params.guestId, { fullName, email, phoneNumber, profileImage },{returnDocument:'after',runValidators:true})
+        const { fullName, email, phoneNumber } = req.body
+        const updatedGuest = await Guest.findByIdAndUpdate(req.params.guestId, { fullName, email, phoneNumber, profileImage: req.imagePath || foundGuest.profileImage },{returnDocument:'after',runValidators:true})
 
         res.status(200).json(updatedGuest)
     } catch (err) {

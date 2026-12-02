@@ -1,13 +1,18 @@
 const router = require('express').Router()
 const eventController = require('../controllers/event.controller')
 const verifyToken = require('../middleware/verifyToken')
-const { standardLimiter } = require('../Middleware/rateLimiters')
+const { standardLimiter } = require('../middleware/rateLimiters')
 const validateEventObjectId = require('../middleware/validateEventObjectId')
 const validateGuestObjectId = require('../middleware/validateGuestObjectId')
 const uploadEventImage = require('../middleware/uploadEventImage')
 
 
 router.post("/", verifyToken, standardLimiter, uploadEventImage, eventController.createOneEvent );
+const upload = require('../middleware/upload')
+const resizeImage = require('../middleware/resizeImage')
+
+
+router.post("/", verifyToken,standardLimiter, upload.single("eventImage"), resizeImage, eventController.createOneEvent );
 router.get("/", standardLimiter, eventController.getAllEvents );
 router.get("/my-events", verifyToken, standardLimiter, eventController.getMyEvents );
 

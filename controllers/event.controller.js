@@ -62,6 +62,7 @@ async function createOneEvent(req, res) {
             category: req.body.category,
             guests: req.body.guests,
             creator: req.user._id,
+            eventImage: req.imagePath
         })
 
         res.status(201).json(newEvent)

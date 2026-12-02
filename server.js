@@ -6,6 +6,7 @@ const morgan = require('morgan')
 const cors = require('cors')
 const path = require('path')
 const connectToDB = require('./config/db.js')
+const path = require("path")
 
 
 // Routes Import
@@ -26,6 +27,9 @@ app.use(
 app.use(express.json())
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 app.use(morgan('dev'))
+app.use("/uploads", express.static(
+    path.join(__dirname, "uploads")
+))
 
 
 

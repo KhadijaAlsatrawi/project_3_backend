@@ -60,6 +60,10 @@ var eventSchema = new mongoose.Schema({
   creator: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
+  },
+  eventImage: {
+    type: String,
+    "default": ""
   }
 }, {
   timestamps: true
