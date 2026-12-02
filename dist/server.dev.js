@@ -13,7 +13,9 @@ var morgan = require('morgan');
 
 var cors = require('cors');
 
-var connectToDB = require('./config/db.js'); // Routes Import
+var connectToDB = require('./config/db.js');
+
+var path = require("path"); // Routes Import
 
 
 var authRoutes = require('./routes/auth.routes');
@@ -33,7 +35,8 @@ app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173'
 }));
 app.use(express.json());
-app.use(morgan('dev')); // Routes
+app.use(morgan('dev'));
+app.use("/uploads", express["static"](path.join(__dirname, "uploads"))); // Routes
 
 app.use('/auth', authRoutes);
 app.use('/guests', guestRoutes);
