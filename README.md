@@ -1,138 +1,274 @@
 # gatherly
 __Event Management System__
 
-## Technologies Used
-1. MERN stack: Mongoose, Express, React, Node.js 
-2. leaflet + open street 
-3. multer + sharp
-4. react-toastify 
-5. antD
-6. exceljs
-7. react-barcode
-
 ## Overview
 gatherly is an event management system where creators can create update and delete events, and users can join these events.
 
-## User Stories
-1. As a user (Event Creator), I want to be able to create new events, so I can organize business gatherings and activities.
-2. As a user (Event Creator), I want to be able to view all events, so I can browse the events available on the platform.
-3. As a user (Event Creator), I want to be able to view event details, so I can access information about a specific event.
-4. As a user (Event Creator), I want to be able to edit event details, so I can keep event information accurate and updated.
-5. As a user (Event Creator), I want to be able to delete events, so I can remove cancelled or unwanted events.
-6. As a user (Event Creator), I want to be able to assign a category to an event, so I can organize events based on their industry or purpose.
-7. As a user (Event Creator), I want to be able to assign an event type, so I can specify the format of the event.
-8. As a user (Event Creator), I want to be able to set the event date, time, and location, so guests know when and where the event will take place.
-9. As a user (Event Creator), I want to be able to set the expected number of attendees, so I can plan the event accordingly.
-10. As a user (Event Creator), I want to be able to add new guests, so I can build a guest list for my events.
-11. As a user (Event Creator), I want to be able to view all guests, so I can manage my guest list.
-12. As a user (Event Creator), I want to be able to assign guests to an event, so I can manage the guests of each event.
-13. As a user (Event Creator), I want to be able to view the total number of attendees, so I can monitor event attendance.
-14. As a user (Normal User), I want to be able to register using my full name and email, so I can access the platform.
-15. As a user (Normal User), I want to be able to log in to my account, so I can access my invitations and events.
-16. As a user (Normal User), I want to be able to view all available events, so I can discover upcoming events.
-17. As a user (Normal User), I want to be able to view event details, so I can learn more about an event before attending.
-18. As a user (Normal User), I want to be able to view my invitations, so I can keep track of events I have been invited to.
-19. As a user (Normal User), I want to be able to view my unique invitation code, so I can use it to identify my invitation.
-20. As a user (Normal User), I want to be able to join an event.
-21. As a user (Normal User), I want to be able to drop from events I joined.
+## Related Links
+- **Backend API:** Deployed Backend URL
+- **Frontend Application:** Deployed Frontend URL
+- **Frontend Repository:** https://github.com/KhadijaAlsatrawi/project_3_frontend.git
 
-## Database Design
-![ERD](README_media/Project3_ERD_dark.drawio.png)
-
-## Routes
-### Auth Routes
-| Method | Route         | Description               |
-|--------|---------------|---------------------------|
-| post   | /auth/sign-up | Create a new user account |
-| post   | /auth/sign-in | Sign in to the website    |
-| get    | /auth/me      | Verify the user           |
-
-### Admin Routes
-| Method | Route        | Description                  |
-|--------|--------------|------------------------------|
-| get    | /admin/stats | Retrieve stats for the admin |
-
-### Creator Request Routes
-| Method | Route                            | Description                                       |
-|--------|----------------------------------|---------------------------------------------------|
-| post   | /creator-requests                | Create a creator request                          |
-| get    | /creator-requests                | Retrieve the creator requests                     |
-| put    | /creator-requests/:userId/accept | Accept the request and change the role to creator |
-| put    | /creator-requests/:userId        | Reject the request                                |
-
-### Event Routes
-| Method | Route                      | Description                                 |
-|--------|----------------------------|---------------------------------------------|
-| post   | /events                    | Create an event                             |
-| get    | /events                    | Retrieve all events                         |
-| get    | /events/my-events          |  Retrieve all events for the logged in user |
-| get    | /events/types              | Retrieve all types                          |
-| get    | /events/categories         | Retrieve all categories                     |
-| get    | /events/:eventId           | Retrieve one event                          |
-| put    | /events/:eventId           | Edit one event                              |
-| delete | /events/:eventId           | Delete one event                            |
-| post   | /events/:eventId/add-guest | Add a guest to the event                    |
-| post   | /events/:eventId/:guestId  | Remove the guest from the event             |
-
-### Guest Routes
-| Method | Route            | Description                                       |
-|--------|------------------|---------------------------------------------------|
-| post   | /guests          | Create a new guest                                |
-| get    | /guests          | Retrieve all guests created by the logged in user |
-| get    | /guests/:guestId | Retrieve one guest                                |
-| put    | /guests/:guestId | Edit one guest                                    |
-| delete | /guests/:guestId | Delete one guest                                  |
-
-### Invite Routes
-| Method | Route                    | Description                                        |
-|--------|--------------------------|----------------------------------------------------|
-| get    | /invites                 | Retrieve all invites related to the logged in user |
-| get    | /invites/events/:eventId | Retrieve one invite by the eventId                 |
-| post   | /invites/:eventId        | Create a new invite                                |
-| get    | /invites/:inviteId       | Retrieve one invite                                |
-| delete | /invites/:inviteId       | Delete one invite                                  | 
-
-## Screenshots
-
+## Technologies Used
+- Node.js
+- Express
+- MongoDB
+- Mongoose
+- JSON Web Tokens or session authentication
+- bcrypt
+- dotenv
+- Morgan
+- Jest
+- Supertest
+- nanoid
+- multer + sharp
 
 ## Features
-1. Sign up and Sign in
-2. Event management
-3. Guest management
-4. Role management
-5. Photo upload
-6. Join events and generate invites
-7. Request creator role
-8. Export to Excel 
+- User registration
+- User login and logout
+- Authentication middleware
+- CRUD API endpoints
+- Request validation
+- MongoDB relationships
+- Rate Limiting
+- Clear Error Handling with proper status codes
+- Search and filtering
+- Automated API tests
+- Role-based authorization
+- Event management
+- Guest management
+- Photo upload
+- Register events/generate invites unregister
+- Request creator role
+- Export to Excel 
+
+## Project Structure
+
+```
+server/
+├── .github/
+├── config/
+├── controllers/
+├── middleware/
+├── models/
+├── routes/
+├── app.js
+└── server.js
+```
+
+### Folder Responsibilities
+
+| Folder        | Purpose                                         |
+| ------------- | ----------------------------------------------- |
+| `config`      | Database and application configuration          |
+| `controllers` | HTTP request and response handling              |
+| `middleware`  | Authentication, validation and error middleware |
+| `models`      | Mongoose schemas and models                     |
+| `routes`      | Express route definitions                       |
+| `app.js`      | Express application configuration               |
+| `server.js`   | Database connection and server startup          |
+
+## Getting Started
+
+### Prerequisites
+
+Install:
+
+- node.js
+- MongoDB locally or a MongoDB Atlas account
+
+## Installation
+
+### 1. Clone the repository
+```
+git clone https://github.com/KhadijaAlsatrawi/project_3_backend.git
+
+cd project_3_backend
+```
+### 2. Install dependencies
+```
+npm install
+```
+### 3. Create the environment file
+
+Create `.env` in the root directory:
+
+```
+PORT=3000
+MONGODB_URI=your-connection-string
+CLIENT_URL=http://localhost:5173
+JWT_SECRET=unique-password-no-one-would-guess
+```
+
+### 4. Run the seed
+```
+node seed.js
+```
+
+### 5. Start the development server
+
+```
+npm run dev
+```
+
+The API should be available at:
+
+```
+http://localhost:3000
+```
+
+## Database Models
+### User
+| Field          | Type     | Rules                                             |
+|----------------|----------|---------------------------------------------------|
+| email          | String   | required, unique, trim, lowercase                 |
+| fullName       | String   | required, trim                                    |
+| hashedPassword | String   | required                                          |
+| role           | ObjectId | refrence role                                     |
+| creatorRequest | String   | enum: ["none", "pending", "accepted", "rejected"] |
+
+### Role
+| Field | Type   | Rules          |
+|-------|--------|----------------|
+| name  | String | required, trim |
+
+### Category
+| Field | Type   | Rules          |
+|-------|--------|----------------|
+| name  | String | required, trim |
+
+### Type
+| Field | Type   | Rules          |
+|-------|--------|----------------|
+| name  | String | required, trim |
+
+### Invite
+| Field | Type     | Rules          |
+|-------|----------|----------------|
+| event | ObjectId | refrence event |
+| user  | ObjectId | refrence user  |
+| code  | String   | trim, unique   |
+
+### Guest
+| Field        | Type     | Rules          |
+|--------------|----------|----------------|
+| fullName     | String   | required, trim |
+| email        | String   | required, trim |
+| phoneNumber  | String   | trim           |
+| profileImage | String   | trim           |
+| creator      | ObjectId | refrence user  |
+
+### Event
+| Field             | Type       | Rules                                                 |
+|-------------------|------------|-------------------------------------------------------|
+| name              | String     | required, trim                                        |
+| date              | Date       | required                                              |
+| time              | String     | match: /^([0-1]?[0-9]\|2[0-3]):[0-5][0-9]$/, requires |
+| profileImage      | String     | trim                                                  |
+| location          | String     | required                                              |
+| latitude          | Number     | min: -90, max: 90                                     |
+| longitude         | Number     | min: -90, max: 90                                     |
+| description       | String     | trim                                                  |
+| numberOfAttendees | Number     | required                                              |
+| type              | ObjectId   | refrence type                                         |
+| category          | ObjectId   | refrence category                                     |
+| guests            | [ObjectId] | refrence guest                                        |
+| attendees         | [ObjectId] | refrence user                                         |
+| creator           | ObjectId   | refrence user                                         |
+
+
+## Entity Relationships
+![ERD](README_media/Project3_ERD_dark.drawio.png)
+
+## API Base URL
+Local development:
+
+```
+http://localhost:3000
+```
+
+Production:
+
+```
+https://your-deployed-api.com
+```
+
+## Endpoints
+### Auth 
+| Method | Endpoint      | Access             | Description               |
+| -------| --------------| ------------------ | ------------------------- |
+| post   | /auth/sign-up | public             | Create a new user account |
+| post   | /auth/sign-in | public             | Sign in to the website    |
+| get    | /auth/me      | logged in users    | Verify the user           |
+
+### Admin 
+| Method | Endpoint     | Access         | Description                  |
+|--------|--------------| -------------- | -----------------------------|
+| get    | /admin/stats | admin          | Retrieve stats for the admin |
+
+### Creator Request 
+| Method | Endpoint                         | Access       | Description                                       |
+|--------|----------------------------------| ------------ |---------------------------------------------------|
+| post   | /creator-requests                | user         | Create a creator request                          |
+| get    | /creator-requests                | admin        | Retrieve the creator requests                     |
+| put    | /creator-requests/:userId/accept | admin        | Accept the request and change the role to creator |
+| put    | /creator-requests/:userId        | admin        | Reject the request                                |
+
+### Event 
+| Method | Endpoint                   | Access       | Description                                 |
+|--------|----------------------------| ------------ |---------------------------------------------|
+| post   | /events                    | creator      | Create an event                             |
+| get    | /events                    | public       | Retrieve all events                         |
+| get    | /events/my-events          | creator      |  Retrieve all events for the logged in user |
+| get    | /events/types              | public       | Retrieve all types                          |
+| get    | /events/categories         | public       | Retrieve all categories                     |
+| get    | /events/:eventId           | public       | Retrieve one event                          |
+| put    | /events/:eventId           | creator      | Edit one event                              |
+| delete | /events/:eventId           | creator      | Delete one event                            |
+| post   | /events/:eventId/add-guest | creator      | Add a guest to the event                    |
+| post   | /events/:eventId/:guestId  | creator      | Remove the guest from the event             |
+
+### Guest 
+| Method | Endpoint         | Access       | Description                                       |
+|--------|------------------| ------------ |---------------------------------------------------|
+| post   | /guests          | creator      | Create a new guest                                |
+| get    | /guests          | creator      | Retrieve all guests created by the logged in user |
+| get    | /guests/:guestId | creator      | Retrieve one guest                                |
+| put    | /guests/:guestId | creator      | Edit one guest                                    |
+| delete | /guests/:guestId | creator      | Delete one guest                                  |
+
+### Invite 
+| Method | Endpoint                 | Access       | Description                                        |
+|--------|--------------------------| ------------ |----------------------------------------------------|
+| get    | /invites                 | user         | Retrieve all invites related to the logged in user |
+| get    | /invites/events/:eventId | user         | Retrieve one invite by the eventId                 |
+| post   | /invites/:eventId        | user         | Create a new invite                                |
+| get    | /invites/:inviteId       | user         | Retrieve one invite                                |
+| delete | /invites/:inviteId       | user         | Delete one invite                                  | 
+
+## Status Codes
+Use these or any other status codes you implemented
+
+| Status | Meaning in this API                |
+| -----: | ---------------------------------- |
+|  `200` | Successful request                 |
+|  `201` | Resource created                   |
+|  `204` | Successful deletion with no body   |
+|  `400` | Invalid request                    |
+|  `401` | Authentication required or invalid |
+|  `403` | Authenticated but not permitted    |
+|  `404` | Resource not found                 |
+|  `409` | Resource conflict                  |
+|  `429` | Too many requests                  |
+|  `500` | Unexpected server error            |
 
 ## Future Enhancements
 1. Making public and private events. 
 
-## Getting Started
-1. Clone the repository 
-```
-git clone https://github.com/KhadijaAlsatrawi/project_3_backend.git
-```
-2. cd into the folder
-```
-cd project_3_backend
-```
-3. Install dependencies
-```
-npm i
-```
-4. Create .env file and add the following
-```
-MONGODB_URI=<Your Connection String to a MongoDB>
-PORT=3000
-CLIENT_URL=http://localhost:5173
-JWT_SECRET=<Your Session Secret>
-```
-5. Run the seed
-```
-node seed.js
-```
-6. Run the website
-```
-npm run dev
-```
+
+## Team Members
+
+| Name         | GitHub           |
+| ------------ | ---------------- |
+| Aya Ismail   | [aya-245](https://github.com/aya-245)          |
+| Noor Albari  | [NoorAlbari](https://github.com/NoorAlbari)       |
