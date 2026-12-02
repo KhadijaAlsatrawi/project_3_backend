@@ -6,7 +6,7 @@ const morgan = require('morgan')
 const cors = require('cors')
 const path = require('path')
 const connectToDB = require('./config/db.js')
-const path = require("path")
+
 
 
 // Routes Import
