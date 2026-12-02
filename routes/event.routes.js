@@ -4,9 +4,11 @@ const verifyToken = require('../middleware/verifyToken')
 const { standardLimiter } = require('../Middleware/rateLimiters')
 const validateEventObjectId = require('../middleware/validateEventObjectId')
 const validateGuestObjectId = require('../middleware/validateGuestObjectId')
+const upload = require('../middleware/upload')
+const resizeImage = require('../middleware/resizeImage')
 
 
-router.post("/", verifyToken,standardLimiter, eventController.createOneEvent );
+router.post("/", verifyToken,standardLimiter, upload.single("eventImage"), resizeImage, eventController.createOneEvent );
 router.get("/", standardLimiter, eventController.getAllEvents );
 router.get("/my-events", verifyToken, standardLimiter, eventController.getMyEvents );
 

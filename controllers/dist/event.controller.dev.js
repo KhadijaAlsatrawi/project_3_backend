@@ -58,7 +58,8 @@ function createOneEvent(req, res) {
             type: req.body.type,
             category: req.body.category,
             guests: req.body.guests,
-            creator: req.user._id
+            creator: req.user._id,
+            eventImage: req.imagePath
           }));
 
         case 8:
@@ -102,7 +103,7 @@ function getAllEvents(req, res) {
         case 0:
           _context2.prev = 0;
           _context2.next = 3;
-          return regeneratorRuntime.awrap(Event.find().populate('type').populate('category'));
+          return regeneratorRuntime.awrap(Event.find().populate('type').populate('category').populate('guests'));
 
         case 3:
           allEvents = _context2.sent;
