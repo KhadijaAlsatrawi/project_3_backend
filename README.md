@@ -5,8 +5,8 @@ __Event Management System__
 gatherly is an event management system where creators can create update and delete events, and users can join these events.
 
 ## Related Links
-- **Backend API:** Deployed Backend URL
-- **Frontend Application:** Deployed Frontend URL
+- **Backend API:** https://project-3-backend-d5h0.onrender.com/
+- **Frontend Application:** https://gatherly-bh.netlify.app/
 - **Frontend Repository:** https://github.com/KhadijaAlsatrawi/project_3_frontend.git
 
 ## Technologies Used
