@@ -178,7 +178,7 @@ http://localhost:3000
 
 
 ## Entity Relationships
-![ERD](README_media/Project3_ERD_dark.drawio.png)
+![ERD](README_media/gatherly.drawio.png)
 
 ## API Base URL
 Local development:
